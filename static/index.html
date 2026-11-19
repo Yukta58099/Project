@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Things to Purchase</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>Things to Purchase</h1>
+
+            <button onclick="showForm()">
+                + Add New Purchase
+            </button>
+        </header>
+
+        <!-- Add Purchase Form -->
+
+        <div id="purchaseForm" class="form-box" style="display:none">
+
+            <h2>Add New Purchase</h2>
+
+            <form id="addForm">
+
+                <input type="number" id="p_id"
+                    placeholder="Purchase ID" required>
+
+                <input type="text" id="p_name"
+                    placeholder="Purchase Name" required>
+
+                <input type="text" id="p_type"
+                    placeholder="Purchase Type" required>
+
+                <input type="number" id="p_amount"
+                    placeholder="Purchase Amount" min="0" step="any" required>
+
+                <select id="p_status" required>
+                    <option value="Pending">Pending</option>
+                    <option value="Purchased">Purchased</option>
+                </select>
+
+                <button type="submit">Add Purchase</button>
+
+                <button type="button" onclick="hideForm()">
+                    Cancel
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- Purchase List -->
+
+        <div class="table-box">
+
+            <h2>Purchase List</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="purchaseList">
+                    <tr>
+                        <td colspan="5">Loading...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p id="message"></p>
+
+    </div>
+
+    <script src="/static/script.js"></script>
+
+</body>
+</html>

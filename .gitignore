@@ -1,0 +1,4 @@
+.vscode/
+.env
+Shopping.db
+__pycache__/
