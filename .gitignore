@@ -2,3 +2,4 @@
 .env
 Shopping.db
 __pycache__/
+.venv

@@ -1,20 +1,21 @@
-import duckdb 
+import pymysql
 
-database = "Shopping.db"
+a = "localhost" 
+b = "root"
+c = "Yukta@2708"
+d = "Purchase"
+e = 3306
 
 def get_con():
-    return duckdb.connect(database)
-
-def create_table():
-    conn = get_con()
-
-    conn.execute("""
-    CREATE TABLE IF NOT EXISTS Purchase (
-        p_id INTEGER PRIMARY KEY,
-        p_name VARCHAR,
-        p_type VARCHAR,
-        p_amount DOUBLE,
-        p_status VARCHAR
+    return pymysql.connect(
+        host= a,
+        user= b,
+        password= c,
+        database= d,
+        port= e,
+        cursorclass=pymysql.cursors.Cursor
     )
-""")
-print("Table created successfully.")  
+
+
+    
+

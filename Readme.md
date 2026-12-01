@@ -2,15 +2,15 @@
 
 ## 📌 Project Overview
 
-**Things to Purchase** is a simple purchase management application built using Python and FastAPI, with DuckDB as the database.
+**Things to Purchase** is a simple purchase management application built using Python and FastAPI, with Mysql as the database.
 
 The application allows users to manage their purchase records through RESTful APIs. Users can add new purchases, retrieve existing records, update purchase statuses, and delete incorrect records.
 
 ## 🗄️ Database Design
 
-**Database:** DuckDB  
-**Database Name:** `shopping.db`  
-**Table Name:** `Purchase`
+**Database:** Mysql
+**Database Name:** `Purchase`  
+**Table Name:** `Shopping`
 
 ### Table Schema
 
@@ -28,7 +28,7 @@ The application provides the following RESTful API operations:
 
 ### 1. GET – Retrieve Purchases
 
-- Fetch all purchase records from the `Purchase` table.
+- Fetch all purchase records from the `Shopping` table.
 - Display the retrieved records in a list.
 - Allow users to view their existing purchase details.
 
@@ -36,7 +36,7 @@ The application provides the following RESTful API operations:
 
 - Add a new purchase record to the database.
 - Accept purchase details such as name, type, amount, and status.
-- Store the new record in the `Purchase` table.
+- Store the new record in the `Shopping` table.
 
 ### 3. PUT/PATCH – Update Purchase Status
 
@@ -54,13 +54,13 @@ The application provides the following RESTful API operations:
 
 - **Programming Language:** Python
 - **Backend Framework:** FastAPI
-- **Database:** DuckDB
+- **Database:** Mysql
 - **API Architecture:** RESTful APIs
 
 ## 🎯 Project Objectives
 
 - Understand REST API development using FastAPI.
-- Learn database connectivity and CRUD operations using DuckDB.
+- Learn database connectivity and CRUD operations using Mysql.
 - Implement GET, POST, PUT/PATCH, and DELETE methods.
 - Build a simple and structured purchase management system.
 

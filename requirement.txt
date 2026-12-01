@@ -1,4 +1,4 @@
 fastapi
 pydantic
-duckdb
 uvicorn
+pymysql
