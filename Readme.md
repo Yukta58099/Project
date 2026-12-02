@@ -70,3 +70,4 @@ The application provides the following RESTful API operations:
 - Implement search and filtering functionality.
 - Add purchase categories and spending summaries.
 - Build a simple frontend to display and manage purchases.</Writing
+  
