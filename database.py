@@ -2,7 +2,7 @@ import pymysql
 
 a = "localhost" 
 b = "root"
-c = "Yukta@2708"
+c = "Rajat@2708"
 d = "Purchase"
 e = 3306
 
