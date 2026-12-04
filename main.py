@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from database import get_con
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -41,7 +41,7 @@ def get_records():
         return result
     
     except Exception as e:
-        return {"error" : str(e)}
+        raise HTTPException(status_code=500, detail=str(e))
     
 
     finally:
@@ -69,7 +69,7 @@ def add_records(r : c_records):
         return {"message": "New purchase added successfully"}
 
     except Exception as e:
-        return {"error" : str(e)}
+        raise HTTPException(status_code=500, detail=str(e))
 
     finally:
         if conn:
@@ -87,8 +87,9 @@ def update_records(r : u_records):
         return{"message":"Updated successfully"}
 
     except Exception as e:
-        return {"error" : str(e)}
-
+        raise HTTPException(status_code=500, detail=str(e))
+        
+    
     finally:
         if conn:
             conn.close()
@@ -106,8 +107,7 @@ def delete_records(r : d_records):
         return{"message":"Deleted successfully"}
 
     except Exception as e:
-        return {"error" : str(e)}
-
+        raise HTTPException(status_code=500, detail=str(e))
     finally:
         if conn:
             conn.close()
@@ -122,9 +122,11 @@ def total_records():
         c.execute(""" Select Sum(p_amount) from Shopping""")
         r = c.fetchall()
         return r
+        
 
     except Exception as e:
-        return{"error" : str(e)}
+        raise HTTPException(status_code = 500 , detail=str(e))
+        
 
     finally:
         if conn:
