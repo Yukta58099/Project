@@ -17,9 +17,10 @@ def home():
 @app.get("/purchase")
 def get_records():
 
-    conn = get_con()
-
+    
     try:
+        conn = get_con()
+        
         c = conn.cursor()
         c.execute(
             "SELECT * FROM Shopping"
@@ -38,53 +39,94 @@ def get_records():
         ]
 
         return result
+    
+    except Exception as e:
+        return {"error" : str(e)}
+    
 
     finally:
-        conn.close()
+        if conn:    
+            conn.close()
 
 @app.post("/addpurchase")
 def add_records(r : c_records):
-    conn = get_con()
-    c = conn.cursor()
-    c.execute("""
-            INSERT INTO Shopping
-            (p_id, p_name, p_type, p_amount, p_status)
-            VALUES (%s, %s, %s, %s, %s)
-        """, (
-            r.p_id,
-            r.p_name,
-            r.p_type,
-            r.p_amount,
-            r.p_status
-        ))
-    conn.commit()
-    conn.close()
-    return {"message": "New purchase added successfully"}
+
+    try:
+        conn = get_con()
+        c = conn.cursor()
+        c.execute("""
+                INSERT INTO Shopping
+                (p_id, p_name, p_type, p_amount, p_status)
+                VALUES (%s, %s, %s, %s, %s)
+            """, (
+                r.p_id,
+                r.p_name,
+                r.p_type,
+                r.p_amount,
+                r.p_status
+            ))
+        conn.commit()
+        return {"message": "New purchase added successfully"}
+
+    except Exception as e:
+        return {"error" : str(e)}
+
+    finally:
+        if conn:
+            conn.close()
+    
 
 @app.put("/Updatepurchase")
 def update_records(r : u_records):
-    conn = get_con()
-    c = conn.cursor()
-    c.execute(""" Update Shopping Set p_status = %s where p_id = %s""" , (r.p_status,r.p_id))
-    conn.commit()
-    conn.close()
-    return{"message":"Updated successfully"}
+
+    try:
+        conn = get_con()
+        c = conn.cursor()
+        c.execute(""" Update Shopping Set p_status = %s where p_id = %s""" , (r.p_status,r.p_id))
+        conn.commit()
+        return{"message":"Updated successfully"}
+
+    except Exception as e:
+        return {"error" : str(e)}
+
+    finally:
+        if conn:
+            conn.close()
+    
 
 
 @app.delete("/Deletepurchase")
 def delete_records(r : d_records):
-    conn = get_con()
-    c = conn.cursor()
-    c.execute(""" Delete from Shopping where p_id = %s""" , (r.p_id))
-    conn.commit()
-    conn.close()
-    return{"message":"Deleted successfully"}
+    try:
+        conn = get_con()
+        c = conn.cursor()
+        c.execute(""" Delete from Shopping where p_id = %s""" , (r.p_id))
+        conn.commit()
+
+        return{"message":"Deleted successfully"}
+
+    except Exception as e:
+        return {"error" : str(e)}
+
+    finally:
+        if conn:
+            conn.close()
+    
 
 @app.get("/Total")
 def total_records():
-    conn = get_con()
-    c = conn.cursor()
-    c.execute(""" Select Sum(p_amount) from Shopping""")
-    r = c.fetchall()
-    conn.close()
-    return r
+
+    try:
+        conn = get_con()
+        c = conn.cursor()
+        c.execute(""" Select Sum(p_amount) from Shopping""")
+        r = c.fetchall()
+        return r
+
+    except Exception as e:
+        return{"error" : str(e)}
+
+    finally:
+        if conn:
+            conn.close()
+    
