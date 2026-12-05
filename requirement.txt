@@ -4,3 +4,5 @@ uvicorn
 pymysql
 pytest
 httpx2
+logging
+os

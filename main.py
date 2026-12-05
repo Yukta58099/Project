@@ -4,27 +4,35 @@ from database import get_con
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
-# Import Pydantic models for request body validation
 from models import c_records, u_records, d_records
+from logger import logger
 
 
 # Initialize FastAPI application
-app = FastAPI(title="PurchaseHub")
+app = FastAPI(title="PurchaseHub - Purchase Management API")
 
-
-# Mount static folder to serve frontend CSS, JS and other static files
+# Mount static folder to serve frontend files
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
+
+# -------------------- HOME API --------------------
 
 @app.get("/")
 def home():
     """
-    Display the home page of the application.
-
-    Returns:
-        FileResponse: Serves the static HTML file.
+    Display the PurchaseHub home page.
     """
-    return FileResponse("static/index.html")
+    logger.info("Home page requested")
+
+    try:
+        return FileResponse("static/index.html")
+
+    except Exception:
+        logger.exception("Failed to load home page")
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to load home page"
+        )
 
 
 # -------------------- GET API --------------------
@@ -32,28 +40,26 @@ def home():
 @app.get("/purchase")
 def get_records():
     """
-    Fetch all purchase records from the Shopping table.
-
-    Returns:
-        list: A list of purchase records in JSON format.
-
-    Raises:
-        HTTPException: Returns status code 500 if a database error occurs.
+    Fetch all purchase records from Shopping table.
     """
+
     conn = None
 
     try:
+        logger.info("GET /purchase - Request received")
+
         # Establish database connection
         conn = get_con()
+        logger.info("Database connection established")
 
-        # Create cursor to execute SQL queries
+        # Execute SELECT query
         c = conn.cursor()
-
-        # Fetch all records from Shopping table
         c.execute("SELECT * FROM Shopping")
+
+        # Fetch all records
         records = c.fetchall()
 
-        # Convert database rows into a list of dictionaries
+        # Convert database records into JSON format
         result = [
             {
                 "p_id": row[0],
@@ -65,16 +71,25 @@ def get_records():
             for row in records
         ]
 
+        logger.info(
+            "GET /purchase - Successfully fetched %d records",
+            len(result)
+        )
+
         return result
 
-    except Exception as e:
-        # Handle database or query execution errors
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("GET /purchase - Failed to fetch records")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to fetch purchase records"
+        )
 
     finally:
-        # Close database connection after execution
         if conn:
             conn.close()
+            logger.info("GET /purchase - Database connection closed")
 
 
 # -------------------- POST API --------------------
@@ -82,27 +97,23 @@ def get_records():
 @app.post("/addpurchase")
 def add_records(r: c_records):
     """
-    Insert a new purchase record into the Shopping table.
-
-    Args:
-        r (c_records): Purchase details received in the request body.
-
-    Returns:
-        dict: Success message after inserting the record.
-
-    Raises:
-        HTTPException: Returns status code 500 if insertion fails.
+    Add a new purchase record to Shopping table.
     """
+
     conn = None
 
     try:
+        logger.info(
+            "POST /addpurchase - Request received for purchase ID: %s",
+            r.p_id
+        )
+
         # Establish database connection
         conn = get_con()
 
-        # Create cursor to execute SQL queries
+        # Execute INSERT query
         c = conn.cursor()
 
-        # Insert new purchase details into Shopping table
         c.execute("""
             INSERT INTO Shopping
             (p_id, p_name, p_type, p_amount, p_status)
@@ -115,19 +126,33 @@ def add_records(r: c_records):
             r.p_status
         ))
 
-        # Save changes permanently in the database
+        # Save changes in database
         conn.commit()
 
-        return {"message": "New purchase added successfully"}
+        logger.info(
+            "POST /addpurchase - Purchase ID %s added successfully",
+            r.p_id
+        )
 
-    except Exception as e:
-        # Handle database insertion errors
-        raise HTTPException(status_code=500, detail=str(e))
+        return {
+            "message": "New purchase added successfully"
+        }
+
+    except Exception:
+        logger.exception(
+            "POST /addpurchase - Failed to add purchase ID: %s",
+            r.p_id
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to add purchase"
+        )
 
     finally:
-        # Close database connection
         if conn:
             conn.close()
+            logger.info("POST /addpurchase - Database connection closed")
 
 
 # -------------------- PUT API --------------------
@@ -135,45 +160,55 @@ def add_records(r: c_records):
 @app.put("/Updatepurchase")
 def update_records(r: u_records):
     """
-    Update the status of an existing purchase using its ID.
-
-    Args:
-        r (u_records): Purchase ID and updated status.
-
-    Returns:
-        dict: Success message after updating the record.
-
-    Raises:
-        HTTPException: Returns status code 500 if update fails.
+    Update the status of an existing purchase record.
     """
+
     conn = None
 
     try:
+        logger.info(
+            "PUT /Updatepurchase - Request received for purchase ID: %s",
+            r.p_id
+        )
+
         # Establish database connection
         conn = get_con()
 
-        # Create cursor to execute SQL queries
+        # Execute UPDATE query
         c = conn.cursor()
 
-        # Update purchase status for the given purchase ID
         c.execute(
             "UPDATE Shopping SET p_status = %s WHERE p_id = %s",
             (r.p_status, r.p_id)
         )
 
-        # Save changes permanently in the database
+        # Save changes in database
         conn.commit()
 
-        return {"message": "Updated successfully"}
+        logger.info(
+            "PUT /Updatepurchase - Purchase ID %s updated successfully",
+            r.p_id
+        )
 
-    except Exception as e:
-        # Handle database update errors
-        raise HTTPException(status_code=500, detail=str(e))
+        return {
+            "message": "Updated successfully"
+        }
+
+    except Exception:
+        logger.exception(
+            "PUT /Updatepurchase - Failed to update purchase ID: %s",
+            r.p_id
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to update purchase"
+        )
 
     finally:
-        # Close database connection
         if conn:
             conn.close()
+            logger.info("PUT /Updatepurchase - Database connection closed")
 
 
 # -------------------- DELETE API --------------------
@@ -181,82 +216,99 @@ def update_records(r: u_records):
 @app.delete("/Deletepurchase")
 def delete_records(r: d_records):
     """
-    Delete a purchase record using its purchase ID.
-
-    Args:
-        r (d_records): Purchase ID received in the request body.
-
-    Returns:
-        dict: Success message after deleting the record.
-
-    Raises:
-        HTTPException: Returns status code 500 if deletion fails.
+    Delete an existing purchase record using purchase ID.
     """
+
     conn = None
 
     try:
+        logger.info(
+            "DELETE /Deletepurchase - Request received for purchase ID: %s",
+            r.p_id
+        )
+
         # Establish database connection
         conn = get_con()
 
-        # Create cursor to execute SQL queries
+        # Execute DELETE query
         c = conn.cursor()
 
-        # Delete purchase record matching the given ID
         c.execute(
             "DELETE FROM Shopping WHERE p_id = %s",
             (r.p_id,)
         )
 
-        # Save deletion permanently in the database
+        # Save changes in database
         conn.commit()
 
-        return {"message": "Deleted successfully"}
+        logger.info(
+            "DELETE /Deletepurchase - Purchase ID %s deleted successfully",
+            r.p_id
+        )
 
-    except Exception as e:
-        # Handle database deletion errors
-        raise HTTPException(status_code=500, detail=str(e))
+        return {
+            "message": "Deleted successfully"
+        }
+
+    except Exception:
+        logger.exception(
+            "DELETE /Deletepurchase - Failed to delete purchase ID: %s",
+            r.p_id
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to delete purchase"
+        )
 
     finally:
-        # Close database connection
         if conn:
             conn.close()
+            logger.info("DELETE /Deletepurchase - Database connection closed")
 
 
-# -------------------- GET TOTAL API --------------------
+# -------------------- TOTAL API --------------------
 
 @app.get("/Total")
 def total_records():
     """
     Calculate the total amount of all purchase records.
-
-    Returns:
-        list: The sum of all purchase amounts.
-
-    Raises:
-        HTTPException: Returns status code 500 if calculation fails.
     """
+
     conn = None
 
     try:
+        logger.info("GET /Total - Request received")
+
         # Establish database connection
         conn = get_con()
 
-        # Create cursor to execute SQL queries
+        # Execute SUM query
         c = conn.cursor()
 
-        # Calculate the total amount of all purchases
         c.execute("SELECT SUM(p_amount) FROM Shopping")
 
-        # Fetch the calculated total amount
+        # Fetch calculated total
         r = c.fetchall()
+
+        total = r[0][0] if r else None
+
+        logger.info(
+            "GET /Total - Total purchase amount calculated: %s",
+            total
+        )
 
         return r
 
-    except Exception as e:
-        # Handle database calculation errors
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("GET /Total - Failed to calculate total amount")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to calculate total purchase amount"
+        )
 
     finally:
-        # Close database connection
         if conn:
             conn.close()
+            logger.info("GET /Total - Database connection closed")
