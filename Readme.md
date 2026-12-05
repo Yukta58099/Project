@@ -1,73 +1,106 @@
-# Things to Purchase – Purchase Management API #Created by Rajat
+# PurchaseHub – Purchase Management System
+
+**A RESTful Purchase Management Application built with Python, FastAPI and MySQL.**
 
 ## 📌 Project Overview
 
-**Things to Purchase** is a simple purchase management application built using Python and FastAPI, with Mysql as the database.
+**PurchaseHub** is a purchase management application developed using Python and FastAPI, with MySQL as the backend database.
 
-The application allows users to manage their purchase records through RESTful APIs. Users can add new purchases, retrieve existing records, update purchase statuses, and delete incorrect records.
+The application provides RESTful APIs to manage purchase records efficiently. Users can add new purchases, retrieve existing records, update purchase statuses, delete unwanted records, and calculate total purchase amounts.
+
+It also includes a simple frontend interface served using FastAPI.
 
 ## 🗄️ Database Design
 
-**Database:** Mysql
-**Database Name:** `Purchase`  
-**Table Name:** `Shopping`
+- **Database:** MySQL
+- **Database Name:** `Purchase`
+- **Table Name:** `Shopping`
 
 ### Table Schema
 
-| Column Name | Description |
-|---|---|
-| `p_id` | Unique ID for each purchase |
-| `p_name` | Name of the item |
-| `p_type` | Category or type of purchase |
-| `p_amount` | Purchase amount |
-| `p_status` | Current status of the purchase |
+| Column Name | Data Type | Description |
+|---|---|---|
+| `p_id` | INT | Unique ID for each purchase |
+| `p_name` | VARCHAR | Name of the purchase item |
+| `p_type` | VARCHAR | Category or type of purchase |
+| `p_amount` | INT | Purchase amount |
+| `p_status` | VARCHAR | Current status of the purchase |
 
 ## 🔗 API Endpoints
 
-The application provides the following RESTful API operations:
+PurchaseHub provides the following RESTful API operations:
 
-### 1. GET – Retrieve Purchases
+### 1. GET – Retrieve All Purchases
+
+**Endpoint:** `/purchase`
 
 - Fetch all purchase records from the `Shopping` table.
-- Display the retrieved records in a list.
-- Allow users to view their existing purchase details.
+- Retrieve records using SQL SELECT query.
+- Return purchase details in JSON format.
 
 ### 2. POST – Add New Purchase
 
+**Endpoint:** `/addpurchase`
+
 - Add a new purchase record to the database.
-- Accept purchase details such as name, type, amount, and status.
-- Store the new record in the `Shopping` table.
+- Accept purchase ID, name, type, amount and status.
+- Validate incoming request data using Pydantic models.
+- Insert the new record into the `Shopping` table.
 
-### 3. PUT/PATCH – Update Purchase Status
+### 3. PUT – Update Purchase Status
 
-- Update the status of an existing purchase record.
+**Endpoint:** `/Updatepurchase`
+
+- Update the status of an existing purchase.
 - Identify the record using its unique `p_id`.
-- Modify the purchase status without affecting other records when using PATCH.
+- Modify the purchase status using an SQL UPDATE query.
 
 ### 4. DELETE – Remove Purchase
 
-- Delete an incorrect or unwanted purchase record.
+**Endpoint:** `/Deletepurchase`
+
+- Delete an unwanted purchase record.
 - Identify the record using its unique `p_id`.
-- Remove the selected record from the database.
+- Remove the selected record using an SQL DELETE query.
+
+### 5. GET – Calculate Total Purchase Amount
+
+**Endpoint:** `/Total`
+
+- Calculate the total amount of all purchase records.
+- Use the SQL aggregate function `SUM()` on the `p_amount` column.
+- Return the calculated total purchase amount.
+
+### 6. GET – Home Page
+
+**Endpoint:** `/`
+
+- Serve the application's frontend HTML page.
+- Use FastAPI `FileResponse` to return the HTML file.
+- Serve static assets using FastAPI `StaticFiles`.
 
 ## ⚙️ Tech Stack
 
 - **Programming Language:** Python
 - **Backend Framework:** FastAPI
-- **Database:** Mysql
+- **Database:** MySQL
+- **Database Connectivity:** PyMySQL
+- **Data Validation:** Pydantic
+- **API Testing:** Swagger UI and Postman
+- **Frontend:** HTML, CSS and JavaScript
+- **Unit Testing:** Pytest
 - **API Architecture:** RESTful APIs
 
-## 🎯 Project Objectives
+## 📁 Project Structure
 
-- Understand REST API development using FastAPI.
-- Learn database connectivity and CRUD operations using Mysql.
-- Implement GET, POST, PUT/PATCH, and DELETE methods.
-- Build a simple and structured purchase management system.
-
-## 🚀 Future Enhancements
-
-- Add input validation and error handling.
-- Implement search and filtering functionality.
-- Add purchase categories and spending summaries.
-- Build a simple frontend to display and manage purchases.</Writing
-  
+```text
+PurchaseHub/
+│
+├── main.py              # FastAPI application and API endpoints
+├── database.py          # MySQL database connection
+├── models.py            # Pydantic request models
+├── test_main.py         # API unit test cases
+│
+├── static/
+│   ├── index.html       # Frontend home page
+│   ├── style
